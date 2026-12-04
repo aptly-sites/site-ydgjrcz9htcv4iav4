@@ -20,7 +20,7 @@ export function resolveFields(schema, configuration) {
   const description=find(['description','inquirydetails','leaddescription','carddescription']);
   const people=fields.filter(field=>['person','persons'].includes(normalized(field.type)));
   const contact=people.find(field=>['renter','renters','prospect','prospects','applicant','applicants','contact','contacts','lead','primarycontact','prospectivetenant','tenant','tenants'].includes(label(field))) || (people.length===1?people[0]:null);
-  if(!description||!contact)throw new Error('Renter board contact/description mapping is not configured');
+  if(!description||!contact)throw new Error('Renter board fields: '+JSON.stringify(fields.map(field=>({label:field.label||field.name,type:field.type}))));
   return {description,contact,email:find(['email','emailaddress']),phone:find(['phone','phonenumber']),message:find(['message','inquirymessage']),source:find(['source','leadsource'])};
 }
 async function boardConfiguration(token) {
