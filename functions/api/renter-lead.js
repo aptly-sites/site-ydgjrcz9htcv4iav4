@@ -53,7 +53,7 @@ export async function onRequestPost({request,env}) {
   if(origin&&origin!==new URL(request.url).origin)return Response.json(fallback,{status:403});
   if(!request.headers.get('Content-Type')?.includes('application/json'))return Response.json(fallback,{status:415});
   let body;try{const raw=await request.text();if(raw.length>12000)return Response.json(fallback,{status:413});body=JSON.parse(raw);if(!body||typeof body!=='object')throw Error();}catch{return Response.json({message:'Please review your information and try again.'},{status:400});}
-  if(clean(body.website,500))return Response.json({reference:cardId,message:'Thank you! Your inquiry has been received.'});
+  if(clean(body.website,500))return Response.json({message:'Thank you! Your inquiry has been received.'});
   const values={name:clean(body.name,120),email:clean(body.email,180).toLowerCase(),phone:clean(body.phone,40),message:clean(body.message,2000)};
   const listingId=clean(body.listingId,80);
   if(!values.name||!/^\S+@\S+\.\S+$/.test(values.email)||!values.message||!listingId||(values.phone&&values.phone.replace(/\D/g,'').length<7))return Response.json({message:'Please enter your name, valid email, message, and a valid phone number if provided.'},{status:400});
