@@ -135,7 +135,7 @@ async function loadListing(){
   if(location.pathname.replace(/\/$/,'')!==canonicalPath||location.search)history.replaceState({rental:true},'',canonicalPath);
   const context=await fetch(`${CONTEXT_API}${encodeURIComponent(p._id)}?audience=showing`).then(r=>r.ok?r.json():null).catch(()=>null);
   renderSchools(p);
-  render(p,all,context);import('/rental-sidebar.js?v=20261203-1').then(module=>module.mountSidebar(p,context)).catch(error=>console.error('Unable to load rental sidebar:',error));$('#loading')?.remove();const pics=p.marketingFiles?.length?p.marketingFiles:p.photo||[],type=p.buildingType||p.rentalCategory||'Home';injectSeo(p,pics,type);
+  render(p,all,context);import('/rental-sidebar.js?v=20261203-2').then(module=>module.mountSidebar(p,context)).catch(error=>console.error('Unable to load rental sidebar:',error));$('#loading')?.remove();const pics=p.marketingFiles?.length?p.marketingFiles:p.photo||[],type=p.buildingType||p.rentalCategory||'Home';injectSeo(p,pics,type);
 }
 function handleListingError(error){
   $('#loading')?.remove();

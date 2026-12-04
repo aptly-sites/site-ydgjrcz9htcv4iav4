@@ -6,7 +6,11 @@ const key = field => field.key || field.uuid;
 const label = field => normalized(field.label || field.name);
 async function aptly(path, token, body) {
   const response=await fetch(`https://core-api.getaptly.com${path}`,{method:body?'POST':'GET',headers:{'x-token':token,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw new Error(`Aptly request failed (${response.status})`);
+  if(!response.ok){
+    const detail=await response.text();
+    if(/api.{0,30}(not enabled|disabled)|enable.{0,20}api/i.test(detail))throw new Error('API is not enabled for the renter lead board');
+    throw new Error(`Aptly board access failed (${response.status})`);
+  }
   return response.json();
 }
 export function resolveFields(schema, configuration) {
