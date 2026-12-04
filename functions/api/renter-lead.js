@@ -17,10 +17,10 @@ export function resolveFields(schema, configuration) {
   const candidates=[...(Array.isArray(schema)?schema:schema?.data||[]),...(configuration?.data?.fields||configuration?.fields||[])].filter(field=>!field.archived&&key(field));
   const fields=candidates.filter((field,index)=>candidates.findIndex(other=>key(other)===key(field))===index);
   const find=names=>fields.find(field=>names.includes(label(field)));
-  const description=find(['description','inquirydetails','leaddescription','carddescription']);
+  const description=find(['description','inquirydetails','leaddescription','carddescription','notes']);
   const people=fields.filter(field=>['person','persons'].includes(normalized(field.type)));
   const contact=people.find(field=>['renter','renters','prospect','prospects','applicant','applicants','contact','contacts','lead','primarycontact','prospectivetenant','tenant','tenants'].includes(label(field))) || (people.length===1?people[0]:null);
-  if(!description||!contact)throw new Error('Renter board fields: '+JSON.stringify(fields.map(field=>({label:field.label||field.name,type:field.type}))));
+  if(!description||!contact)throw new Error('Renter board contact/description mapping is not configured');
   return {description,contact,email:find(['email','emailaddress']),phone:find(['phone','phonenumber']),message:find(['message','inquirymessage']),source:find(['source','leadsource'])};
 }
 async function boardConfiguration(token) {
@@ -36,7 +36,9 @@ export function buildRenterCard(values, listing, fields, contactId) {
   const address=listing.address?.formattedAddress || listing.address?.address || listing.name;
   const description=['Website Renter Inquiry',`Name: ${values.name}`,`Email: ${values.email}`,`Phone: ${values.phone || 'Not provided'}`,`Property: ${address}`,`Listing ID: ${listing._id}`,`Page: https://www.jrgrace.com${listingPath(listing)}`,'Source: Rental listing sidebar — Contact us','',values.message].join('\n');
   const card={name:`${values.name} – ${address}`};
-  card[key(fields.description)]=description;
+  card[key(fields.description)]=normalized(fields.description.type)==='richtext'
+    ? description.split('\n').map(line=>'<p>'+line.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))+'</p>').join('')
+    : description;
   card[key(fields.contact)]=normalized(fields.contact.type)==='persons'?[contactId]:contactId;
   if(fields.email)card[key(fields.email)]=values.email;
   if(fields.phone&&values.phone)card[key(fields.phone)]=values.phone;
