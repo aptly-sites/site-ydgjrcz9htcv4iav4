@@ -23,13 +23,23 @@ export function mountSidebar(listing, context) {
     document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{dialog.remove();origin.focus();});dialog.showModal();return dialog;
   };
   host.querySelector('[data-requirements]').onclick = event => {
-    const dialog=openDialog('Rental requirements','<div class="rental-requirements-copy"></div>',event.currentTarget);
-    const requirements=sidebarData(listing,context).requirements;
-    // Render provider text, never execute provider HTML or event handlers.
-    const parsed=new DOMParser().parseFromString(requirements,'text/html');
-    parsed.querySelectorAll('script,style,iframe,object').forEach(node=>node.remove());
-    parsed.querySelectorAll('p,li,br').forEach(node=>node.append('\n'));
-    dialog.querySelector('.rental-requirements-copy').textContent=parsed.body.textContent.trim() || 'Please review the rental qualifications on our Resident FAQ page or call 254-777-5577.';
+    openDialog('Rental requirements', `<div class="rental-requirements-copy">
+      <p><em>Each partner in a married or unmarried couple and each emancipated minor must complete their own application. Each applicant must be 18 years of age or older.</em></p>
+      <p><em>Required: Personally view the inside of the property prior to submitting an application.</em></p>
+      <p>J R Grace Realty, LLC. is committed to equal housing and we fully comply with the Federal Fair Housing Act (FFHA). We do not discriminate against persons because of race, color, religion, sex, handicap, familial status, national origin, or age. We also comply with all state and local fair housing laws.</p>
+      <p>We encourage everyone to apply online, but if you are unable to do so, please contact us at <a href="tel:2547775577">254-777-5577</a> to request a paper application. Each occupant over the age of 18 must complete an application and pay the <strong>$65.00</strong> application fee.</p>
+      <p>Approval is based on SEVEN factors:</p>
+      <ol>
+        <li>Verification of Provided Identification</li>
+        <li>Credit History Review and Verification</li>
+        <li>Review and Verification of Rental History</li>
+        <li>Review and Verification of Income for Each Applicant (Total of 3x the rent)</li>
+        <li>Review and Verification of Employment History</li>
+        <li>Criminal Background and Terrorist Database Search</li>
+        <li>Review of Animal Applications</li>
+      </ol>
+      <p>For any special circumstances or considerations please email <a href="mailto:hello@jrgrace.com">hello@jrgrace.com</a> or call <a href="tel:2547775577">254-777-5577</a></p>
+    </div>`, event.currentTarget);
   };
   host.querySelector('[data-share]').onclick=async()=>{
     const url=location.href.split('#')[0],status=host.querySelector('[role="status"]');
