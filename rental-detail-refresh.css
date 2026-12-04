@@ -175,6 +175,10 @@
   padding-top:18px;
 }
 
+.rental-detail-page .content-grid>aside{
+  align-self:stretch;
+}
+
 .rental-detail-page .listing-content{
   display:grid;
   grid-template-columns:minmax(0,1fr);
