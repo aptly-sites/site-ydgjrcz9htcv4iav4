@@ -301,8 +301,6 @@ export function renderRentalHtml(sourceHtml, listing, allListings, origin) {
   html = setContents(html, "h2", "aboutHeading", `About this ${address.city} rental`);
   html = setContents(html, "div", "description", listing.marketingDescription || "Contact J R Grace Realty for details about this available home.");
   html = setContents(html, "div", "listingFaq", faq, true);
-  html = setContents(html, "strong", "costRent", meta.rent);
-  html = setContents(html, "strong", "deposit", money(listing.deposit?.amount));
   html = setContents(html, "div", "similar", similar, true);
   html = setLink(html, "tourSide", `${meta.canonical}#tour-times`);
   html = setLink(html, "tourBottom", `${meta.canonical}#tour-times`);
