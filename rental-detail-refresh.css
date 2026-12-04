@@ -332,6 +332,7 @@
 .rental-detail-page .nearby>.detail-shell,
 .rental-detail-page .final-cta>.detail-shell{
   width:var(--detail-frame);
+  margin-inline:auto;
 }
 
 .rental-detail-page .schools-intro{color:var(--detail-muted)}
