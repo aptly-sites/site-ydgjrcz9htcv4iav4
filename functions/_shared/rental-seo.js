@@ -1,3 +1,4 @@
+import { renderSidebar } from "../../rental-sidebar.js";
 export const LISTINGS_API = "https://app.getaptly.com/api/portal/listings/yDgjRcz9hTcv4iav4";
 
 export function listingStreet(listing) {
@@ -307,6 +308,7 @@ export function renderRentalHtml(sourceHtml, listing, allListings, origin) {
   html = setLink(html, "tourBottom", `${meta.canonical}#tour-times`);
   html = setLink(html, "applySide", applyUrl(listing));
   html = setLink(html, "applyBottom", applyUrl(listing));
+  html = setContents(html, "aside", "rentalSidebar", renderSidebar(listing), true);
   return html;
 }
 
