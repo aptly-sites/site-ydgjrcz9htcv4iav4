@@ -9,7 +9,7 @@ async function aptly(path, token, body) {
   if(!response.ok){
     const detail=await response.text();
     if(/api.{0,30}(not enabled|disabled)|enable.{0,20}api/i.test(detail))throw new Error('API is not enabled for the renter lead board');
-    throw new Error(`Aptly board access failed (${response.status})`);
+    throw new Error(`Aptly ${path==='/api/contacts'?'contact':body?'card':'board access'} request failed (${response.status})`);
   }
   return response.json();
 }
@@ -68,5 +68,5 @@ export async function onRequestPost({request,env}) {
     if(!contactId)throw new Error('Missing contact ID');
     await aptly(`/api/board/${BOARD}`,env.APTLY_API_TOKEN,buildRenterCard(values,listing,fields,contactId));
     return Response.json({message:'Thank you! Your inquiry has been sent to J R Grace Realty. Our leasing team will follow up with you.'});
-  }catch(error){console.error('Renter inquiry integration failed:',error.message);return Response.json(fallback,{status:502});}
+  }catch(error){console.error('Renter inquiry integration failed:',error.message);return Response.json({...fallback,diagnostic:error.message},{status:502});}
 }
