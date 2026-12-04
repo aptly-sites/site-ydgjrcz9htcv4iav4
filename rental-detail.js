@@ -124,17 +124,36 @@ async function renderSchools(p){
 }
 
 function render(p,all,context){
-  const pics=p.marketingFiles?.length?p.marketingFiles:p.photo||[];document.title=`${street(p)}, ${p.address?.city}, TX for Rent | J R Grace Realty`;$('#crumbCity').textContent=`${p.address?.city}, ${p.address?.stateCode}`;$('#crumbStreet').textContent=street(p);renderListingPager(p,all);renderGallery(p,pics);renderTours(p,context);$('#kicker').textContent=`AVAILABLE RENTAL IN ${(p.address?.city||'WACO').toUpperCase()}, ${p.address?.stateCode||'TX'}`;const type=p.buildingType||p.rentalCategory||'Home';$('#title').textContent=String(p.marketingName||'').trim()||`${p.beds}-Bedroom ${type} for Rent in ${p.address?.city}, ${p.address?.stateCode}`;$('#address').textContent=p.address?.formattedAddress||p.address?.standardAddress;$('#summary').textContent=`${street(p)} is an available ${p.beds}-bedroom, ${p.baths}-bathroom ${type.toLowerCase()} for rent in ${p.address?.city}, ${p.address?.stateCode} ${p.address?.postalCode}. The advertised rent is ${money(p.marketRent?.amount)} per month${p.totalArea?` for approximately ${Number(p.totalArea).toLocaleString()} square feet`:''}.`;$('#rent').textContent=money(p.marketRent?.amount);$('#beds').textContent=p.beds??'—';$('#baths').textContent=p.baths??'—';$('#area').textContent=p.totalArea?Number(p.totalArea).toLocaleString():'—';$('#features').innerHTML=[['PROPERTY TYPE',type],['ADDRESS',p.address?.formattedAddress],['PETS',p.petsAllowed?'Pets allowed':'Contact leasing'],['PARKING',p.parkingType||'Contact leasing'],['LAUNDRY',p.laundryType||'Contact leasing'],['DEPOSIT',money(p.deposit?.amount)]].map(x=>`<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('');$('#aboutHeading').textContent=`About this ${p.address?.city} rental`;$('#description').textContent=p.marketingDescription||'Contact JR Grace Realty for details about this available home.';$('#costRent').textContent=money(p.marketRent?.amount);$('#deposit').textContent=money(p.deposit?.amount);['tourSide','tourBottom'].forEach(x=>$('#'+x).href='#tour-times');['applySide','applyBottom'].forEach(x=>$('#'+x).href=apply(p));const similar=all.filter(x=>x._id!==p._id&&(x.address?.city===p.address?.city||x.beds===p.beds)).slice(0,3);$('#similar').innerHTML=similar.map(x=>`<article class="similar-card"><a href="${esc(listingUrl(x))}"><img src="${esc(x.marketingFiles?.[0]||x.photo?.[0]||'/assets/areas.jpg')}" alt="${esc(street(x))}"><div><b>${money(x.marketRent?.amount)}/mo</b><p>${x.beds} bd · ${x.baths} ba · ${x.totalArea?Number(x.totalArea).toLocaleString():'—'} sq ft</p><h3>${esc(street(x))}</h3><span>${esc(x.address?.city)}, ${esc(x.address?.stateCode)} ${esc(x.address?.postalCode)}</span></div></a></article>`).join('');$('#loading').hidden=true;$('#page').hidden=false;
+  const pics=p.marketingFiles?.length?p.marketingFiles:p.photo||[];document.title=`${street(p)}, ${p.address?.city}, TX for Rent | J R Grace Realty`;$('#crumbCity').textContent=`${p.address?.city}, ${p.address?.stateCode}`;$('#crumbStreet').textContent=street(p);renderListingPager(p,all);renderGallery(p,pics);renderTours(p,context);$('#kicker').textContent=`AVAILABLE RENTAL IN ${(p.address?.city||'WACO').toUpperCase()}, ${p.address?.stateCode||'TX'}`;const type=p.buildingType||p.rentalCategory||'Home';$('#title').textContent=String(p.marketingName||'').trim()||`${p.beds}-Bedroom ${type} for Rent in ${p.address?.city}, ${p.address?.stateCode}`;$('#address').textContent=p.address?.formattedAddress||p.address?.standardAddress;$('#summary').textContent=`${street(p)} is an available ${p.beds}-bedroom, ${p.baths}-bathroom ${type.toLowerCase()} for rent in ${p.address?.city}, ${p.address?.stateCode} ${p.address?.postalCode}. The advertised rent is ${money(p.marketRent?.amount)} per month${p.totalArea?` for approximately ${Number(p.totalArea).toLocaleString()} square feet`:''}.`;$('#rent').textContent=money(p.marketRent?.amount);$('#beds').textContent=p.beds??'—';$('#baths').textContent=p.baths??'—';$('#area').textContent=p.totalArea?Number(p.totalArea).toLocaleString():'—';$('#features').innerHTML=[['PROPERTY TYPE',type],['ADDRESS',p.address?.formattedAddress],['PETS',p.petsAllowed?'Pets allowed':'Contact leasing'],['PARKING',p.parkingType||'Contact leasing'],['LAUNDRY',p.laundryType||'Contact leasing'],['DEPOSIT',money(p.deposit?.amount)]].map(x=>`<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('');$('#aboutHeading').textContent=`About this ${p.address?.city} rental`;$('#description').textContent=p.marketingDescription||'Contact JR Grace Realty for details about this available home.';$('#costRent').textContent=money(p.marketRent?.amount);$('#deposit').textContent=money(p.deposit?.amount);['tourSide','tourBottom'].forEach(x=>$('#'+x).href='#tour-times');['applySide','applyBottom'].forEach(x=>$('#'+x).href=apply(p));const similar=all.filter(x=>x._id!==p._id&&(x.address?.city===p.address?.city||x.beds===p.beds)).slice(0,3);$('#similar').innerHTML=similar.map(x=>`<article class="similar-card"><a href="${esc(listingUrl(x))}"><img src="${esc(x.marketingFiles?.[0]||x.photo?.[0]||'/assets/areas.jpg')}" alt="${esc(street(x))}"><div><b>${money(x.marketRent?.amount)}/mo</b><p>${x.beds} bd · ${x.baths} ba · ${x.totalArea?Number(x.totalArea).toLocaleString():'—'} sq ft</p><h3>${esc(street(x))}</h3><span>${esc(x.address?.city)}, ${esc(x.address?.stateCode)} ${esc(x.address?.postalCode)}</span></div></a></article>`).join('');if($('#loading'))$('#loading').hidden=true;$('#page').hidden=false;$('#unavailable').hidden=true;
 }
 
 async function loadListing(){
   const response=await fetch(API);if(!response.ok)throw new Error(`Feed returned ${response.status}`);
   const payload=await response.json(),all=(payload.data||[]).filter(item=>item.publishedForRent!==false),p=all.find(item=>String(item._id)===id);
-  if(!p)throw new Error('not found');
+  if(!p){const error=new Error('Listing is no longer published');error.code='LISTING_NOT_FOUND';throw error;}
   const canonicalPath=listingUrl(p);
   if(location.pathname.replace(/\/$/,'')!==canonicalPath||location.search)history.replaceState({rental:true},'',canonicalPath);
   const context=await fetch(`${CONTEXT_API}${encodeURIComponent(p._id)}?audience=showing`).then(r=>r.ok?r.json():null).catch(()=>null);
   renderSchools(p);
   render(p,all,context);$('#loading')?.remove();const pics=p.marketingFiles?.length?p.marketingFiles:p.photo||[],type=p.buildingType||p.rentalCategory||'Home';injectSeo(p,pics,type);
 }
-loadListing().catch(()=>{$('#loading')?.remove();$('#unavailable').hidden=false});
+function handleListingError(error){
+  $('#loading')?.remove();
+  const page=$('#page'),unavailable=$('#unavailable');
+  if(error.code==='LISTING_NOT_FOUND'){
+    page.hidden=true;unavailable.hidden=false;return;
+  }
+  console.error('Unable to refresh rental details:',error);
+  // A network or rendering failure does not establish that the home was removed.
+  if(page.dataset.serverRendered==='true'){
+    page.hidden=false;unavailable.hidden=true;
+    const scheduler=$('#tourScheduler');
+    if(scheduler&&scheduler.textContent.includes('Loading tour availability'))scheduler.textContent='Tour times could not be loaded. Please refresh the page or call 254-777-5577 for availability.';
+    return;
+  }
+  page.hidden=true;unavailable.hidden=false;
+  unavailable.querySelector('.kicker').textContent='PLEASE TRY AGAIN';
+  unavailable.querySelector('h1').textContent='We couldn’t load this home right now.';
+  unavailable.querySelector('p:not(.kicker)').textContent='Please refresh the page or browse our current homes. This does not mean the property is unavailable.';
+}
+loadListing().catch(handleListingError);

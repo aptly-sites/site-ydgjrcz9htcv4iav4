@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFile } from 'node:fs/promises';
+const source = (await readFile(new URL('../rental-detail.js', import.meta.url), 'utf8')).replace('loadListing().catch(handleListingError);', '');
+const elements = new Map();
+const element = () => ({ addEventListener(){}, hidden: false, dataset: {}, textContent: '', classList: { toggle(){}, add(){} }, querySelector(){return element();} });
+const context = vm.createContext({ document: {addEventListener(){},querySelector: selector => selector === '#loading' ? null : (elements.has(selector) ? elements.get(selector) : (elements.set(selector,element()),elements.get(selector)))}, location: {search:'',pathname:'/rental-detail'}, addEventListener(){}, URLSearchParams, Intl, console:{error(){}}, URL });
+vm.runInContext(source,context);
+// Simulate SSR having already removed the loader before client enhancement finishes.
+vm.runInContext('renderListingPager=()=>{};renderGallery=()=>{};renderTours=()=>{};',context);
+context.listing={_id:'test',address:{city:'Waco',stateCode:'TX',address:'123 Main',postalCode:'76710'},beds:2,baths:1};
+vm.runInContext('render(listing,[],null)',context);
+assert.equal(elements.get('#page').hidden,false);
+assert.equal(elements.get('#unavailable').hidden,true);
+elements.get('#page').dataset.serverRendered='true';
+vm.runInContext('handleListingError(new Error("Network failure"))',context);
+assert.equal(elements.get('#page').hidden,false);
+assert.equal(elements.get('#unavailable').hidden,true);
+vm.runInContext('handleListingError(Object.assign(new Error("Not found"),{code:"LISTING_NOT_FOUND"}))',context);
+assert.equal(elements.get('#page').hidden,true);
+assert.equal(elements.get('#unavailable').hidden,false);
+console.log('Rental client handles removed loaders, failed refreshes, and confirmed unavailable listings correctly.');
