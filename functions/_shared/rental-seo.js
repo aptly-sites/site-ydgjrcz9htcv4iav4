@@ -54,9 +54,10 @@ export function findListing(listings, requestUrl) {
 }
 
 export async function fetchListings() {
-  const response = await fetch(LISTINGS_API, {
+  const response = await fetch(`${LISTINGS_API}?_fresh=${Date.now()}`, {
     headers: { Accept: "application/json" },
-    cf: { cacheEverything: true, cacheTtl: 300 },
+    cache: "no-store",
+    cf: { cacheEverything: false, cacheTtl: 0 },
   });
   if (!response.ok) throw new Error(`Aptly listings returned ${response.status}.`);
   const payload = await response.json();
@@ -314,7 +315,7 @@ export function unavailableResponse(status, message) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Rental Not Available | J R Grace Realty</title></head><body><main><h1>${escapeHtml(message)}</h1><p><a href="/rental-search.html">Browse currently available homes</a></p></main></body></html>`, {
     status,
     headers: {
-      "Cache-Control": status === 404 ? "public, max-age=60" : "no-store",
+      "Cache-Control": "no-store",
       "Content-Type": "text/html; charset=utf-8",
       "X-Robots-Tag": "noindex, follow",
     },

@@ -128,7 +128,7 @@ function render(p,all,context){
 }
 
 async function loadListing(){
-  const response=await fetch(API);if(!response.ok)throw new Error(`Feed returned ${response.status}`);
+  const response=await fetch(`${API}?_fresh=${Date.now()}`, { cache: "no-store" });if(!response.ok)throw new Error(`Feed returned ${response.status}`);
   const payload=await response.json(),all=(payload.data||[]).filter(item=>item.publishedForRent!==false),p=all.find(item=>String(item._id)===id);
   if(!p){const error=new Error('Listing is no longer published');error.code='LISTING_NOT_FOUND';throw error;}
   const canonicalPath=listingUrl(p);

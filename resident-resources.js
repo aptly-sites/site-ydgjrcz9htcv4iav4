@@ -51,7 +51,7 @@
     if (!grid || grid.dataset.loaded === "true") return;
     grid.dataset.loaded = "true";
     try {
-      const response = await fetch(API);
+      const response = await fetch(`${API}?_fresh=${Date.now()}`, { cache: "no-store" });
       if (!response.ok) throw new Error(`Listing feed returned ${response.status}`);
       const payload = await response.json();
       const listings = (payload.data || []).filter(listing => listing.publishedForRent !== false).slice(0, 6);

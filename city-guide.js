@@ -155,7 +155,7 @@ async function loadCityRentals(city) {
   const grid = document.querySelector('#cityRentalGrid');
   if (!grid) return;
   try {
-    const response = await fetch(CITY_LISTINGS_API);
+    const response = await fetch(`${CITY_LISTINGS_API}?_fresh=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`Listing feed returned ${response.status}`);
     const data = await response.json(), key = cityNameKey(city.name);
     const listings = (Array.isArray(data.data) ? data.data : []).filter(listing => listing.publishedForRent !== false && cityNameKey(listing.address?.city) === key);

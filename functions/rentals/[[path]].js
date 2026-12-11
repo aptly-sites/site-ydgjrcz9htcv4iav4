@@ -31,7 +31,7 @@ export async function onRequestGet({ request, env }) {
     return new Response(html, {
       status: 200,
       headers: {
-        "Cache-Control": "public, max-age=300, stale-while-revalidate=1800",
+        "Cache-Control": "no-store",
         "Content-Language": "en-US",
         "Content-Type": "text/html; charset=utf-8",
         Link: `<${canonical}>; rel="canonical"`,

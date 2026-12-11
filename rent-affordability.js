@@ -167,7 +167,7 @@ export function initRentAffordability() {
     incomeInput.focus({ preventScroll: true });
   });
 
-  fetch(LISTINGS_API, { headers: { Accept: "application/json" } })
+  fetch(`${LISTINGS_API}?_fresh=${Date.now()}`, { cache: "no-store", headers: { Accept: "application/json" } })
     .then(response => { if (!response.ok) throw new Error("Listing feed unavailable"); return response.json(); })
     .then(payload => {
       listings = Array.isArray(payload?.data) ? payload.data.filter(listing => listing?.publishedForRent !== false) : [];
