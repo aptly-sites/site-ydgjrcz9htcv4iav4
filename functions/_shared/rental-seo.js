@@ -54,9 +54,11 @@ export function findListing(listings, requestUrl) {
 }
 
 export async function fetchListings() {
+  // Freshness comes from the unique _fresh query value plus cf.cacheTtl 0. Do not add a
+  // `cache:` option: Cloudflare Workers either throws ("cache field ... not implemented")
+  // or rejects it alongside cacheTtl 0, which turned every rental page into a 503.
   const response = await fetch(`${LISTINGS_API}?_fresh=${Date.now()}`, {
     headers: { Accept: "application/json" },
-    cache: "no-store",
     cf: { cacheEverything: false, cacheTtl: 0 },
   });
   if (!response.ok) throw new Error(`Aptly listings returned ${response.status}.`);

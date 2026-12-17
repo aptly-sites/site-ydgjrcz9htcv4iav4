@@ -51,7 +51,12 @@ assert.match(rendered, /"@type":"RealEstateListing"/);
 assert.equal((rendered.match(/rel="canonical"/g) || []).length, 1);
 
 const originalFetch = globalThis.fetch;
-globalThis.fetch = async () => Response.json(listingsPayload);
+// Mirror the Workers runtime: a `cache` fetch option throws there (or conflicts with cf.cacheTtl 0),
+// which previously turned every rental page into a 503 while this stub quietly ignored its options.
+globalThis.fetch = async (_url, init = {}) => {
+  if ("cache" in init) throw new Error("The 'cache' field on 'RequestInitializerDict' is not implemented.");
+  return Response.json(listingsPayload);
+};
 try {
   const env = { ASSETS: { fetch: async () => new Response(sourceHtml, { headers: { "Content-Type": "text/html" } }) } };
   const canonicalResponse = await renderCanonicalRental({
